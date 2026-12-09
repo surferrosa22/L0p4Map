@@ -1,0 +1,299 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 70;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		6C0100000000000000000001 /* GlassesChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000001 /* GlassesChatApp.swift */; };
+		6C0100000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000002 /* ContentView.swift */; };
+		6C0100000000000000000003 /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000003 /* Conversation.swift */; };
+		6C0100000000000000000004 /* SpeechListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000004 /* SpeechListener.swift */; };
+		6C0100000000000000000005 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000005 /* Speaker.swift */; };
+		6C0100000000000000000006 /* ClaudeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000006 /* ClaudeClient.swift */; };
+		6C0100000000000000000007 /* GlassesDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000007 /* GlassesDisplay.swift */; };
+		6C0100000000000000000008 /* KeyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C0200000000000000000008 /* KeyStore.swift */; };
+		6C0100000000000000000065 /* MWDATCore in Frameworks */ = {isa = PBXBuildFile; productRef = 6C0A00000000000000000001 /* MWDATCore */; };
+		6C0100000000000000000066 /* MWDATDisplay in Frameworks */ = {isa = PBXBuildFile; productRef = 6C0A00000000000000000002 /* MWDATDisplay */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		6C0200000000000000000001 /* GlassesChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesChatApp.swift; sourceTree = "<group>"; };
+		6C0200000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		6C0200000000000000000003 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		6C0200000000000000000004 /* SpeechListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechListener.swift; sourceTree = "<group>"; };
+		6C0200000000000000000005 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
+		6C0200000000000000000006 /* ClaudeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeClient.swift; sourceTree = "<group>"; };
+		6C0200000000000000000007 /* GlassesDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassesDisplay.swift; sourceTree = "<group>"; };
+		6C0200000000000000000008 /* KeyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyStore.swift; sourceTree = "<group>"; };
+		6C0200000000000000000064 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		6C0200000000000000000065 /* GlassesChat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GlassesChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6C0500000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C0100000000000000000065 /* MWDATCore in Frameworks */,
+				6C0100000000000000000066 /* MWDATDisplay in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6C0300000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				6C0300000000000000000003 /* GlassesChat */,
+				6C0300000000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6C0300000000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6C0200000000000000000065 /* GlassesChat.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6C0300000000000000000003 /* GlassesChat */ = {
+			isa = PBXGroup;
+			children = (
+				6C0200000000000000000001 /* GlassesChatApp.swift */,
+				6C0200000000000000000002 /* ContentView.swift */,
+				6C0200000000000000000003 /* Conversation.swift */,
+				6C0200000000000000000004 /* SpeechListener.swift */,
+				6C0200000000000000000005 /* Speaker.swift */,
+				6C0200000000000000000006 /* ClaudeClient.swift */,
+				6C0200000000000000000007 /* GlassesDisplay.swift */,
+				6C0200000000000000000008 /* KeyStore.swift */,
+				6C0200000000000000000064 /* Info.plist */,
+			);
+			path = GlassesChat;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6C0400000000000000000001 /* GlassesChat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6C0700000000000000000001 /* Build configuration list for PBXNativeTarget "GlassesChat" */;
+			buildPhases = (
+				6C0500000000000000000001 /* Sources */,
+				6C0500000000000000000002 /* Frameworks */,
+				6C0500000000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GlassesChat;
+			packageProductDependencies = (
+				6C0A00000000000000000001 /* MWDATCore */,
+				6C0A00000000000000000002 /* MWDATDisplay */,
+			);
+			productName = GlassesChat;
+			productReference = 6C0200000000000000000065 /* GlassesChat.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6C0800000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+			};
+			buildConfigurationList = 6C0700000000000000000002 /* Build configuration list for PBXProject "GlassesChat" */;
+			compatibilityVersion = "Xcode 9.3";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 6C0300000000000000000001;
+			packageReferences = (
+				6C0900000000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */,
+			);
+			productRefGroup = 6C0300000000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6C0400000000000000000001 /* GlassesChat */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6C0500000000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6C0500000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C0100000000000000000001 /* GlassesChatApp.swift in Sources */,
+				6C0100000000000000000002 /* ContentView.swift in Sources */,
+				6C0100000000000000000003 /* Conversation.swift in Sources */,
+				6C0100000000000000000004 /* SpeechListener.swift in Sources */,
+				6C0100000000000000000005 /* Speaker.swift in Sources */,
+				6C0100000000000000000006 /* ClaudeClient.swift in Sources */,
+				6C0100000000000000000007 /* GlassesDisplay.swift in Sources */,
+				6C0100000000000000000008 /* KeyStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6C0600000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GlassesChat/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlassesChat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6C0600000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = GlassesChat/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.GlassesChat;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6C0600000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6C0600000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6C0700000000000000000001 /* Build configuration list for PBXNativeTarget "GlassesChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C0600000000000000000001 /* Debug */,
+				6C0600000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6C0700000000000000000002 /* Build configuration list for PBXProject "GlassesChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6C0600000000000000000003 /* Debug */,
+				6C0600000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		6C0900000000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/meta/meta-wearables-dat-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 1.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		6C0A00000000000000000001 /* MWDATCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C0900000000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATCore;
+		};
+		6C0A00000000000000000002 /* MWDATDisplay */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6C0900000000000000000001 /* XCRemoteSwiftPackageReference "meta-wearables-dat-ios" */;
+			productName = MWDATDisplay;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 6C0800000000000000000001 /* Project object */;
+}
