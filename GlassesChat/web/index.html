@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Meta Ray-Ban Display gözlüklerinde Claude ile sesli sohbet.">
+<meta name="mrbd-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Glasses Chat</title>
+<style>
+  /* Black is transparent on the glasses' additive display, so it is the background. */
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #000; color: #fff; }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; background: #000; }
+  body { display: flex; flex-direction: column; padding: 20px; gap: 14px; }
+
+  #status { font-size: 20px; color: #9aa4b2; min-height: 26px; }
+
+  #log {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    border: 2px solid transparent; border-radius: 16px; padding: 8px 12px;
+    font-size: 28px; line-height: 1.35;
+  }
+  #log p { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log .who { display: block; font-size: 18px; color: #9aa4b2; }
+  #log .user { color: #c9d1dc; font-size: 22px; }
+  #log .hint { color: #9aa4b2; font-size: 22px; }
+  #log .error { color: #ffb4a8; font-size: 22px; }
+
+  #bar { display: flex; gap: 12px; flex: 0 0 auto; }
+  #question, button {
+    min-height: 76px; font: inherit; font-size: 24px; color: #fff;
+    background: #1b2330; border: 2px solid #3a4658; border-radius: 16px; padding: 0 18px;
+  }
+  #question { flex: 1 1 auto; min-width: 0; }
+  #question::placeholder { color: #9aa4b2; }
+  button { flex: 0 0 auto; }
+  button:disabled, #question:disabled { opacity: 0.45; }
+
+  /* Focus is the only pointer the wearer has; keep it unmistakable. */
+  #log:focus, #question:focus, button:focus { outline: none; border-color: #fff; }
+  #question:focus, button:focus { background: #2a3a55; }
+</style>
+</head>
+<body>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="log" class="focusable" tabindex="0" aria-label="Sohbet"></div>
+  <div id="bar">
+    <input id="question" class="focusable" type="text" autocomplete="off" enterkeyhint="send"
+           aria-label="Soru" placeholder="Sormak için seç ve konuş">
+    <button id="stop" class="focusable" type="button" hidden>Sustur</button>
+    <button id="reset" class="focusable" type="button">Yeni</button>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API_URL = 'https://api.anthropic.com/v1/messages';
+  var MODEL = 'claude-opus-5-5';
+  var SYSTEM_PROMPT =
+    'You are a voice assistant the user talks to through smart glasses. Your replies are read ' +
+    'aloud and shown on a small in-lens display. Reply in the language the user speaks. Keep ' +
+    'replies short, usually one to three sentences, unless the user asks for more detail. Write ' +
+    'plain spoken text only: no markdown, lists, emoji or code blocks. The user\'s words reach ' +
+    'you through dictation and may contain transcription errors, so infer the intended meaning.';
+
+  var TEXT = {
+    tr: {
+      ready: 'Hazır', thinking: 'Düşünüyorum…', speaking: 'Okuyorum…', you: 'Sen', error: 'Hata',
+      placeholder: 'Sormak için seç ve konuş', stop: 'Sustur', reset: 'Yeni',
+      hint: 'Alttaki kutuyu seç, sorunu söyle. Cevap burada görünür ve sesli okunur.',
+      noKey: 'API anahtarı yok. Meta AI uygulamasında bu web uygulamasının adresinin sonuna ' +
+             '#key=ANAHTARINIZ ekleyin.',
+      refused: 'Claude bu isteği yanıtlamadı.', empty: 'Claude boş yanıt döndürdü.'
+    },
+    en: {
+      ready: 'Ready', thinking: 'Thinking…', speaking: 'Speaking…', you: 'You', error: 'Error',
+      placeholder: 'Select and speak to ask', stop: 'Mute', reset: 'New',
+      hint: 'Select the box below and say your question. The answer appears here and is read aloud.',
+      noKey: 'No API key. In the Meta AI app, add #key=YOUR_KEY to the end of this web app\'s address.',
+      refused: 'Claude did not answer this request.', empty: 'Claude returned an empty reply.'
+    }
+  };
+
+  var statusEl = document.getElementById('status');
+  var logEl = document.getElementById('log');
+  var questionEl = document.getElementById('question');
+  var stopEl = document.getElementById('stop');
+  var resetEl = document.getElementById('reset');
+
+  var settings = loadSettings();
+  var t = TEXT[settings.lang.slice(0, 2) === 'tr' ? 'tr' : 'en'];
+  var turns = [];            // [{role, content}] sent to Claude
+  var busy = false;
+  var current = null;        // {question, answer, done, error} of the latest turn
+  var aborter = null;
+
+  // ---- Settings -----------------------------------------------------------
+
+  // The key arrives once in the URL fragment (never sent to the web host), is kept in
+  // this device's localStorage, and is then removed from the address.
+  function loadSettings() {
+    var params = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var key = params.get('key');
+    var lang = params.get('lang');
+    try {
+      if (key) localStorage.setItem('gc.key', key.trim());
+      if (lang) localStorage.setItem('gc.lang', lang.trim());
+      if (key || lang) window.history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) { /* storage or history unavailable: use this launch's values */ }
+    var stored = {};
+    try { stored = { key: localStorage.getItem('gc.key'), lang: localStorage.getItem('gc.lang') }; }
+    catch (e) { /* ignore */ }
+    return { key: (key || stored.key || '').trim(), lang: (lang || stored.lang || 'tr-TR').trim() };
+  }
+
+  // ---- Rendering ----------------------------------------------------------
+
+  function setStatus(text) { statusEl.textContent = text; }
+
+  function addLine(className, who, text) {
+    var p = document.createElement('p');
+    p.className = className;
+    if (who) {
+      var label = document.createElement('span');
+      label.className = 'who';
+      label.textContent = who;
+      p.appendChild(label);
+    }
+    var body = document.createElement('span');
+    body.textContent = text;
+    p.appendChild(body);
+    logEl.appendChild(p);
+    logEl.scrollTop = logEl.scrollHeight;
+    return body;
+  }
+
+  function showHint() {
+    logEl.textContent = '';
+    addLine(settings.key ? 'hint' : 'error', '', settings.key ? t.hint : t.noKey);
+  }
+
+  function setBusy(value) {
+    busy = value;
+    questionEl.disabled = value;
+    resetEl.disabled = value;
+  }
+
+  // ---- Claude -------------------------------------------------------------
+
+  // Streams a reply, calling onText with the text so far. Resolves with the full reply.
+  async function askClaude(messages, onText, signal) {
+    var response = await fetch(API_URL, {
+      method: 'POST',
+      signal: signal,
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': settings.key,
+        'anthropic-version': '2026-10-21',
+        // Lets the API re-run a declined request on a fallback model in the same call.
+        'anthropic-beta': 'server-side-fallback-2026-07-01',
+        // Required for calling the API straight from a browser page.
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        // Thinking is always on for this model and counts toward max_tokens.
+        max_tokens: 4000,
+        // Low effort keeps the spoken back-and-forth quick.
+        output_config: { effort: 'low' },
+        fallbacks: 'default',
+        stream: true,
+        system: SYSTEM_PROMPT,
+        messages: messages
+      })
+    });
+
+    if (!response.ok) {
+      var detail = '';
+      try { detail = (await response.json()).error.message; } catch (e) { /* not JSON */ }
+      throw new Error('Claude API ' + response.status + (detail ? ': ' + detail : ''));
+    }
+
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var text = '';
+    var stopReason = null;
+
+    for (;;) {
+      var chunk = await reader.read();
+      if (chunk.done) break;
+      buffer += decoder.decode(chunk.value, { stream: true });
+      var lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (line.indexOf('data:') !== 0) continue;
+        var event;
+        try { event = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (event.type === 'content_block_delta' && event.delta && event.delta.type === 'text_delta') {
+          text += event.delta.text;
+          onText(text);
+        } else if (event.type === 'message_delta' && event.delta && event.delta.stop_reason) {
+          stopReason = event.delta.stop_reason;
+        } else if (event.type === 'error') {
+          throw new Error((event.error && event.error.message) || 'stream error');
+        }
+      }
+    }
+
+    text = text.trim();
+    if (stopReason === 'refusal') throw new Error(t.refused);
+    if (!text) throw new Error(t.empty);
+    return text;
+  }
+
+  // ---- Speech -------------------------------------------------------------
+
+  var canSpeak = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+
+  function stopSpeaking() {
+    if (canSpeak) window.speechSynthesis.cancel();
+    stopEl.hidden = true;
+    if (document.activeElement === document.body || document.activeElement === stopEl) questionEl.focus();
+  }
+
+  function speak(text) {
+    if (!canSpeak) return;
+    window.speechSynthesis.cancel();
+    var utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = settings.lang;
+    utterance.onend = utterance.onerror = function () {
+      stopEl.hidden = true;
+      if (!busy) setStatus(t.ready);
+      if (document.activeElement === stopEl || document.activeElement === document.body) questionEl.focus();
+    };
+    stopEl.hidden = false;
+    setStatus(t.speaking);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // ---- One turn -----------------------------------------------------------
+
+  // Runs one question. `aloud` is false when Meta AI asked, since it speaks the reply itself.
+  async function ask(question, aloud) {
+    question = (question || '').trim();
+    if (!question || busy) return null;
+    if (!settings.key) { showHint(); return null; }
+
+    stopSpeaking();
+    setBusy(true);
+    setStatus(t.thinking);
+    if (!turns.length) logEl.textContent = '';
+    addLine('user', t.you, question);
+    var answerEl = addLine('assistant', 'Claude', '…');
+
+    var turn = current = { question: question, answer: '', done: false, error: null };
+    turns.push({ role: 'user', content: question });
+    aborter = new AbortController();
+
+    try {
+      var answer = await askClaude(turns.slice(-40), function (soFar) {
+        turn.answer = soFar;
+        answerEl.textContent = soFar;
+        logEl.scrollTop = logEl.scrollHeight;
+      }, aborter.signal);
+      turn.answer = answer;
+      answerEl.textContent = answer;
+      turns.push({ role: 'assistant', content: answer });
+      setStatus(t.ready);
+      if (aloud) speak(answer);
+    } catch (error) {
+      // Drop the unanswered question so the history keeps alternating.
+      if (turns.length && turns[turns.length - 1].role === 'user') turns.pop();
+      turn.error = error.name === 'AbortError' ? 'cancelled' : String(error.message || error);
+      answerEl.parentNode.className = 'error';
+      answerEl.textContent = t.error + ': ' + turn.error;
+      setStatus(t.error);
+    } finally {
+      turn.done = true;
+      aborter = null;
+      setBusy(false);
+      logEl.scrollTop = logEl.scrollHeight;
+      if (document.activeElement === document.body) questionEl.focus();
+    }
+    return turn;
+  }
+
+  function resetChat() {
+    if (aborter) aborter.abort();
+    stopSpeaking();
+    turns = [];
+    current = null;
+    showHint();
+    setStatus(t.ready);
+    questionEl.focus();
+  }
+
+  // ---- Input --------------------------------------------------------------
+
+  function submit() {
+    var question = questionEl.value;
+    questionEl.value = '';
+    ask(question, true);
+  }
+
+  // The glasses' voice/handwriting composer commits its text into the focused input.
+  questionEl.addEventListener('change', submit);
+  questionEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && questionEl.value.trim()) { e.preventDefault(); submit(); }
+  });
+  stopEl.addEventListener('click', function () { stopSpeaking(); setStatus(t.ready); });
+  resetEl.addEventListener('click', resetChat);
+
+  // D-pad gestures arrive as arrow keys; there is no cursor, so move focus by hand.
+  function focusables() {
+    return Array.prototype.filter.call(document.querySelectorAll('.focusable'), function (el) {
+      return !el.hidden && !el.disabled;
+    });
+  }
+
+  function moveFocus(step) {
+    var items = focusables();
+    if (!items.length) return;
+    var index = items.indexOf(document.activeElement);
+    items[(index + step + items.length) % items.length].focus();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var active = document.activeElement;
+    var typing = active === questionEl && questionEl.value !== '';
+    switch (e.key) {
+      case 'ArrowUp':
+        if (active === logEl) logEl.scrollBy(0, -160); else logEl.focus();
+        e.preventDefault();
+        break;
+      case 'ArrowDown':
+        if (active === logEl && logEl.scrollTop + logEl.clientHeight < logEl.scrollHeight - 2) {
+          logEl.scrollBy(0, 160);
+        } else if (active === logEl || active === document.body) {
+          questionEl.disabled ? moveFocus(1) : questionEl.focus();
+        }
+        e.preventDefault();
+        break;
+      case 'ArrowLeft':
+        if (!typing) { moveFocus(-1); e.preventDefault(); }
+        break;
+      case 'ArrowRight':
+        if (!typing) { moveFocus(1); e.preventDefault(); }
+        break;
+    }
+  });
+
+  // ---- Meta AI (WebMCP) ---------------------------------------------------
+  // Lets the wearer say "Hey Meta, ask Claude ..." while this app is in front.
+  // Optional: where WebMCP is missing or off, the app works through the input box alone.
+
+  function registerTool(ctx, tool) {
+    try {
+      Promise.resolve(ctx.registerTool(tool)).catch(function (err) {
+        console.error(tool.name + ' registration failed', err);
+      });
+    } catch (err) {
+      console.error(tool.name + ' registration failed', err);
+    }
+  }
+
+  function turnResult(turn) {
+    if (!turn) return JSON.stringify({ status: 'idle', summary: 'No question has been asked yet.' });
+    if (turn.error) return JSON.stringify({ error: true, message: turn.error });
+    if (!turn.done) {
+      return JSON.stringify({
+        status: 'in_progress',
+        summary: 'Claude is still answering. The answer is appearing on screen.',
+        partial_answer: turn.answer
+      });
+    }
+    return JSON.stringify({ status: 'done', question: turn.question, answer: turn.answer });
+  }
+
+  var ctx = document.modelContext;
+  if (ctx && typeof ctx.registerTool === 'function') {
+    registerTool(ctx, {
+      name: 'claude_ask',
+      description: 'Ask Claude a question or continue the conversation with Claude. Use whenever ' +
+        'the wearer wants to ask, tell or discuss something with Claude. Pass what the wearer ' +
+        'said, in their own words and language. Read the returned answer to the wearer.',
+      inputSchema: {
+        type: 'object',
+        properties: { question: { type: 'string', description: 'What the wearer wants to ask Claude.' } },
+        required: ['question']
+      },
+      execute: async function (input) {
+        var question = input && typeof input.question === 'string' ? input.question.trim() : '';
+        if (!question) {
+          return JSON.stringify({ error: true, message: 'No question was given.',
+            suggestion: 'Ask the wearer what they want to ask Claude.' });
+        }
+        if (!settings.key) {
+          return JSON.stringify({ error: true, message: 'The app has no Claude API key yet.',
+            suggestion: 'Tell the wearer to add the key to the web app address in the Meta AI app.' });
+        }
+        if (busy) return turnResult(current);
+        var pending = ask(question, false);
+        // A tool call has a 10-second deadline; past that the answer keeps arriving on screen.
+        var timeout = new Promise(function (resolve) { setTimeout(resolve, 8500); });
+        await Promise.race([pending, timeout]);
+        return turnResult(current);
+      }
+    });
+    registerTool(ctx, {
+      name: 'claude_get_answer',
+      description: 'Get Claude\'s latest answer and whether it is finished. Use to read the answer ' +
+        'again, or when an earlier question was still in progress.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: async function () { return turnResult(current); }
+    });
+    registerTool(ctx, {
+      name: 'claude_new_chat',
+      description: 'Start a new conversation with Claude, forgetting the current one.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: async function () {
+        resetChat();
+        return JSON.stringify({ summary: 'Started a new conversation.' });
+      }
+    });
+  }
+
+  // ---- Start --------------------------------------------------------------
+
+  document.documentElement.lang = settings.lang.slice(0, 2);
+  questionEl.placeholder = t.placeholder;
+  stopEl.textContent = t.stop;
+  resetEl.textContent = t.reset;
+  showHint();
+  setStatus(t.ready);
+  questionEl.focus();
+
+  // Stop talking when the wearer leaves the app.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (canSpeak) window.speechSynthesis.cancel();
+      stopEl.hidden = true;
+    }
+  });
+})();
+</script>
+</body>
+</html>
