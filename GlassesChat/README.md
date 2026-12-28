@@ -1,25 +1,44 @@
 # Glasses Chat
 
-Meta Ray-Ban Display gözlüklerinden Claude ile sesli konuşmak için iki ayrı uygulama.
-Biri yeter; Mac'iniz yoksa web uygulamasını kullanın.
+Meta Ray-Ban Display gözlüklerinden Claude Code'un canlı sesli konuşmasını başlatmak için bir web başlatıcı
+ve gözlüğe doğrudan bağlanan bir iPhone uygulaması.
 
-| | Web uygulaması (`web/`) | iPhone uygulaması (`GlassesChat/`) |
+| | Web başlatıcı (`web/`) | iPhone uygulaması (`GlassesChat/`) |
 | --- | --- | --- |
-| Nerede çalışır | Doğrudan gözlükte | Telefonda, gözlüğe bağlanır |
+| Nerede çalışır | Gözlüğün tarayıcısında başlar, `claude.ai/code` adresini açar | Telefonda, gözlüğe bağlanır |
 | Mac ve Xcode | Gerekmez | Gerekir |
-| Soru sorma | Kutuyu seçip konuşursunuz, ya da "Hey Meta" ile | Sürekli dinler, eller serbest |
-| Durum | Tarayıcıda sahte API ile denendi, gözlükte denenmedi | Derlenmedi, gözlükte denenmedi |
+| Kimlik | Claude hesabınız (Claude Code'un kendi sesli araması) | Anthropic API anahtarı |
+| Durum | Tarayıcıda 600×600 denendi, gözlükte denenmedi | Derlenmedi, gözlükte denenmedi |
 
-## Web uygulaması
+## Web başlatıcı
 
-Tek dosyadır (`web/index.html`), derleme adımı yoktur.
+Tek dosyadır (`web/index.html`), derleme adımı yoktur; hiçbir API anahtarı istemez.
+Gözlükten Claude Code'a girmenin en kısa yolu budur.
 
-- **Soru:** alttaki kutuyu seçip onaylayınca gözlüğün sesli/el yazısı giriş ekranı açılır;
-  söylediğiniz metin Claude'a gider.
-- **Cevap:** ekranda akarak görünür ve gözlük destekliyorsa sesli okunur.
-- **"Hey Meta":** gözlükte WebMCP açıksa, uygulama öndeyken "Hey Meta, Claude'a sor: …"
-  diyebilirsiniz; cevabı Meta AI okur. WebMCP varsayılan olarak kapalıdır ve Geliştirici
-  Modu'ndan açılır.
+- **Claude Code'u Aç:** `https://claude.ai/code` adresini gözlüğün tarayıcısında açar.
+  İlk seferde Claude hesabınızla (Pro, Max, Ultra veya Team) giriş yapın; oturum tarayıcıda kalır.
+- **Canlı sesli konuşma:** Claude Code bir oturum açtığınızda **Talk to Claude** (beş dikey çizgi)
+  düğmesine basın. Claude sesli yanıtlar, siz de sözünü kesip konuşabilirsiniz; **End call** bitirir.
+  Sesli arama beta aşamasındadır ve Pro, Max, Ultra, Team planlarında açıktır.
+- **Görüntü:** Sesli arama ses içindir. Bir şey göstermek istediğinizde oturumdaki **+** menüsünden
+  fotoğraf ekleyin. Gözlük kamerası ve mikrofonu için v131+ yazılım ve Doğrulanmış Geliştirici Modu
+  gerekir.
+- **Nasıl?:** uygulamanın içindeki kısa kullanım adımlarını gösterir.
+- **Belirli bir oturuma doğrudan açmak:** Meta AI uygulamasına eklediğiniz adresin sonuna
+  `#session=OTURUM_KİMLİĞİ` ekleyin (oturum kimliği `claude.ai/code/` sonrasındaki parçadır).
+  Tam bağlantı için `#url=https://claude.ai/code/...` da kullanılabilir. Bağlantı gözlüğün
+  tarayıcı deposunda saklanır; *Nasıl?* ekranındaki **Kayıtlı oturumu unut** düğmesi temizler.
+- **İngilizce arayüz:** adresin sonuna `&lang=en-US` ekleyin.
+
+Mac'te bir klasörü uzaktan yönetilebilir bir oturuma açmak için:
+
+```bash
+cd ~/projeniz
+claude remote-control --name "Glasses"
+```
+
+Claude Code'un yazdırdığı bağlantıdaki oturum kimliğini `#session=` ile başlatıcıya verebilirsiniz
+ya da doğrudan `claude.ai/code` üzerinden oturum listesinden seçebilirsiniz.
 
 ### Kurulum
 
@@ -29,17 +48,12 @@ Tek dosyadır (`web/index.html`), derleme adımı yoktur.
    `https://<kullanıcı>.github.io/L0p4Map/GlassesChat/web/`
 2. Telefonda Meta AI uygulamasında gözlük için Geliştirici Modu'nu açın.
 3. Meta AI'de *Devices > Display Glasses settings > App connections > Web apps > Add a web app*
-   yolunu izleyin. Adres olarak yayın adresinin sonuna API anahtarınızı ekleyerek girin:
-   `https://<kullanıcı>.github.io/L0p4Map/GlassesChat/web/#key=sk-ant-...`
-   İngilizce için sonuna `&lang=en-US` ekleyin.
+   yolunu izleyin ve yayın adresini girin. Belirli bir oturuma doğrudan açmak isterseniz sonuna
+   `#session=OTURUM_KİMLİĞİ` ekleyin.
 
-Anahtar `#` işaretinden sonra geldiği için yayın sunucusuna gönderilmez; uygulama onu
-gözlüğün tarayıcı deposuna kaydeder ve yalnızca Claude API'ye yollar. Yine de adresi Meta AI
-uygulamasına yazdığınız için anahtar orada kayıtlı kalır. Bu anahtara harcama sınırı koyun ve
-adresi kimseyle paylaşmayın.
-
-Bilgisayarda denemek için dosyayı Chrome'da açın; ok tuşları gözlükteki yön hareketlerinin,
-Enter ise seçmenin yerini tutar.
+Bilgisayarda denemek için dosyayı tarayıcıda açın; ok tuşları gözlükteki yön hareketlerinin,
+Enter ise seçmenin yerini tutar. Başlatıcı gözlükte açıldıktan sonra `claude.ai/code` sekmesi
+gözlüğün tarayıcısına geçer; geri dönmek için tarayıcının Geri hareketini kullanın.
 
 ## iPhone uygulaması
 
