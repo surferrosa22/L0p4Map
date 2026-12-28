@@ -120,7 +120,8 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   .overlay-title { margin: 0; font-size: 24px; font-weight: 800; }
   .overlay-sub { margin: 0; font-size: 15px; color: #b9c0ce; }
-  .overlay .btn.small { margin-top: 8px; min-width: 140px; }
+  .overlay-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .overlay-actions .btn.small { min-width: 140px; }
 
   /* ---- Help sheet ---- */
   .sheet {
@@ -164,9 +165,9 @@
     <h1>Claude</h1>
     <p class="sub" id="subtitle">Canlı sesli konuşma &middot; Hesabınla</p>
     <p class="session" id="sessionInfo" hidden></p>
-    <a id="openBtn" class="btn primary" href="https://claude.ai/new" target="_top">Claude'u Aç</a>
+    <a id="openBtn" class="btn primary" href="https://claude.ai/new">Claude'u Aç</a>
     <div class="secondary">
-      <a id="codeBtn" class="btn" href="https://claude.ai/code" target="_top">Claude Code</a>
+      <a id="codeBtn" class="btn" href="https://claude.ai/code">Claude Code</a>
       <button id="helpBtn" class="btn" type="button">Nasıl?</button>
     </div>
   </main>
@@ -178,7 +179,10 @@
   <div class="launch-ring" aria-hidden="true"></div>
   <p class="overlay-title" id="launchTitle">Claude açılıyor&hellip;</p>
   <p class="overlay-sub" id="launchSub">claude.ai &middot; g&ouml;zl&uuml;k taray&#305;c&#305;s&#305;nda</p>
-  <button id="cancelLaunch" class="btn small" type="button">Vazge&ccedil;</button>
+  <div class="overlay-actions">
+    <button id="retryLaunch" class="btn small" type="button">Tekrar Dene</button>
+    <button id="cancelLaunch" class="btn small" type="button">Vazge&ccedil;</button>
+  </div>
 </div>
 
 <section id="help" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -211,12 +215,13 @@
       linkPrefix: 'Bağlantı: ',
       launching: 'Claude açılıyor…',
       launchingSub: 'claude.ai · gözlük tarayıcısında',
+      retry: 'Tekrar Dene',
       cancel: 'Vazgeç',
       helpTitle: 'Nasıl kullanılır?',
       back: 'Geri',
       forget: 'Kayıtlı oturumu unut',
       steps: [
-        ["Claude'u aç", "Düğme claude.ai/new adresini bu gözlüğün tarayıcısında açar."],
+        ["Claude'u aç", "Düğme claude.ai/new adresini bu gözlüğün tarayıcısında açar. Açılmazsa aynı adresi Meta AI'da web app olarak doğrudan ekleyebilirsin."],
         ['Hesabınla giriş yap', 'Claude e-postana bir doğrulama kodu (PIN) yollar. Kodu bir kez gir; oturum tarayıcıda saklanır.'],
         ['Sesli moda geç', "Sohbet kutusunun sağ altındaki ses dalgası simgesine bas ve konuş. Claude sesli yanıtlar; sözünü kesebilirsin."],
         ['Claude Code (isteğe bağlı)', "Kodlama ve araç işleri için Claude Code düğmesi claude.ai/code'u açar; oturumda “Talk to Claude” canlı sesli aramayı başlatır."],
@@ -236,12 +241,13 @@
       linkPrefix: 'Link: ',
       launching: 'Opening Claude…',
       launchingSub: 'claude.ai · in the glasses browser',
+      retry: 'Try again',
       cancel: 'Cancel',
       helpTitle: 'How to use',
       back: 'Back',
       forget: 'Forget saved session',
       steps: [
-        ['Open Claude', 'The button opens claude.ai/new in this glasses browser.'],
+        ['Open Claude', 'The button opens claude.ai/new in this glasses browser. If it does not open, add that address directly as a web app in Meta AI.'],
         ['Sign in to your account', 'Claude emails you a verification code (PIN). Enter it once; the browser remembers the session.'],
         ['Switch to voice mode', 'Tap the sound wave icon at the bottom right of the chat box and talk. Claude answers out loud; you can interrupt it.'],
         ['Claude Code (optional)', 'For coding and tool work, the Claude Code button opens claude.ai/code; “Talk to Claude” in a session starts a live voice call.'],
@@ -314,10 +320,12 @@
   var forgetBtn = document.getElementById('forgetBtn');
   var launching = document.getElementById('launching');
   var cancelLaunch = document.getElementById('cancelLaunch');
+  var retryLaunch = document.getElementById('retryLaunch');
   var sessionInfo = document.getElementById('sessionInfo');
 
   var helpOpen = false;
   var launchingOpen = false;
+  var launchingUrl = '';
 
   // ---- Apply text ---------------------------------------------------------
 
@@ -331,6 +339,7 @@
   document.getElementById('footNote').textContent = t.foot;
   document.getElementById('launchTitle').textContent = t.launching;
   document.getElementById('launchSub').textContent = t.launchingSub;
+  retryLaunch.textContent = t.retry;
   cancelLaunch.textContent = t.cancel;
   helpTitle.textContent = t.helpTitle;
   helpBack.textContent = t.back;
@@ -386,10 +395,11 @@
 
   // ---- Launching ----------------------------------------------------------
 
-  function showLaunching() {
+  function showLaunching(url) {
+    launchingUrl = url || launchingUrl;
     launchingOpen = true;
     launching.classList.remove('hidden');
-    cancelLaunch.focus();
+    retryLaunch.focus();
   }
 
   function cancelLaunching() {
@@ -398,8 +408,13 @@
     openBtn.focus();
   }
 
-  openBtn.addEventListener('click', function () { showLaunching(); });
-  codeBtn.addEventListener('click', function () { showLaunching(); });
+  // Normal link navigation does the work. The overlay only gives feedback and a
+  // retry path in case the host browser blocks or stalls the cross-origin jump.
+  openBtn.addEventListener('click', function () { showLaunching(openBtn.href); });
+  codeBtn.addEventListener('click', function () { showLaunching(codeBtn.href); });
+  retryLaunch.addEventListener('click', function () {
+    if (launchingUrl) window.location.href = launchingUrl;
+  });
   cancelLaunch.addEventListener('click', cancelLaunching);
 
   // ---- Help sheet ---------------------------------------------------------
