@@ -151,6 +151,24 @@
   .step p { margin: 0; font-size: 14px; line-height: 1.32; color: #c2c8d4; }
   .sheet-foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
   .note { margin: 0; font-size: 13px; line-height: 1.32; color: #8e97a8; text-align: center; }
+
+  /* ---- E-mail keyboard ---- */
+  .kb-value {
+    flex: 0 0 auto; width: 100%; min-height: 46px; padding: 9px 12px;
+    font-family: inherit; font-size: 22px; font-weight: 700; text-align: left; color: #fff;
+    background: #0e1118; border: 1px solid #2a3140; border-radius: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kb-value::placeholder { color: #7f8899; font-weight: 500; }
+  .kb-value:focus, .kb-value:focus-visible { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.22); }
+  .kb-hint { margin: 0; font-size: 13px; line-height: 1.25; color: #9aa4b2; text-align: center; }
+  .kb-grid { flex: 0 0 auto; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+  .kb-key { min-height: 44px; padding: 0; font-size: 19px; font-weight: 700; border-radius: 10px; }
+  .kb-key:focus, .kb-key:focus-visible { transform: scale(0.96); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3); }
+  .kb-actions { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
+  .kb-actions .btn.small { padding: 0 8px; min-height: 50px; }
+  .kb-go { background: #2b1710; border-color: #ff9a6b; }
+  .kb-go:focus, .kb-go:focus-visible { background: #4a2516; border-color: #fff; }
 </style>
 </head>
 <body>
@@ -192,8 +210,24 @@
   </header>
   <ol class="steps" id="helpSteps"></ol>
   <div class="sheet-foot">
+    <button id="emailBtn" class="btn small" type="button">E-postayı değiştir</button>
     <button id="forgetBtn" class="btn small hidden" type="button">Kayıtlı oturumu unut</button>
     <p class="note" id="helpNote"></p>
+  </div>
+</section>
+
+<section id="keyboard" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="kbTitle">
+  <header class="sheet-head">
+    <h2 id="kbTitle">E-posta adresi</h2>
+    <button id="kbCancel" class="btn small" type="button">Geri</button>
+  </header>
+  <input class="kb-value" id="kbValue" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="E-posta adresi">
+  <p class="kb-hint" id="kbHint"></p>
+  <div class="kb-grid" id="kbGrid"></div>
+  <div class="kb-actions">
+    <button id="kbBack" class="btn small" type="button">Sil</button>
+    <button id="kbClear" class="btn small" type="button">Temizle</button>
+    <button id="kbContinue" class="btn small kb-go" type="button">Devam</button>
   </div>
 </section>
 
@@ -220,9 +254,17 @@
       helpTitle: 'Nasıl kullanılır?',
       back: 'Geri',
       forget: 'Kayıtlı oturumu unut',
+      emailBtn: 'E-postayı değiştir',
+      kbTitle: 'E-posta adresi',
+      kbPlaceholder: 'E-posta adresin…',
+      kbBack: 'Sil',
+      kbClear: 'Temizle',
+      kbContinue: 'Devam',
+      kbHint: "Harflere yön tuşlarıyla git, seçerek yaz. Bitince Devam'a bas.",
+      kbInvalid: 'Geçerli bir e-posta yaz (@ ve . gerekli).',
       steps: [
-        ["Claude'u aç", "Düğme claude.ai/new adresini bu gözlüğün tarayıcısında açar. Açılmazsa aynı adresi Meta AI'da web app olarak doğrudan ekleyebilirsin."],
-        ['Hesabınla giriş yap', 'Claude e-postana bir doğrulama kodu (PIN) yollar. Kodu bir kez gir; oturum tarayıcıda saklanır.'],
+        ["Claude'u aç", "Düğme claude.ai'yi bu gözlüğün tarayıcısında açar; e-posta adresin hazır gelir. Açılmazsa aynı adresi Meta AI'da web app olarak doğrudan ekleyebilirsin."],
+        ['Hesabınla giriş yap', 'Claude e-postana doğrulama kodu yollar. Kod ekranında “Enter verification code”a bas; kodu Neural Band ile el yazısı olarak ya da sesle gir.'],
         ['Sesli moda geç', "Sohbet kutusunun sağ altındaki ses dalgası simgesine bas ve konuş. Claude sesli yanıtlar; sözünü kesebilirsin."],
         ['Claude Code (isteğe bağlı)', "Kodlama ve araç işleri için Claude Code düğmesi claude.ai/code'u açar; oturumda “Talk to Claude” canlı sesli aramayı başlatır."],
         ['Görüntü ekle', 'Bir şey göstermek için sohbetteki + menüsünden fotoğraf ekle. Kamera ve mikrofon için v131+ yazılım ve Doğrulanmış Geliştirici Modu gerekir.']
@@ -246,9 +288,17 @@
       helpTitle: 'How to use',
       back: 'Back',
       forget: 'Forget saved session',
+      emailBtn: 'Change email',
+      kbTitle: 'Email address',
+      kbPlaceholder: 'Your email address…',
+      kbBack: 'Delete',
+      kbClear: 'Clear',
+      kbContinue: 'Continue',
+      kbHint: 'Use the arrow keys to move, select to type. Press Continue when done.',
+      kbInvalid: 'Enter a valid email (needs @ and .).',
       steps: [
-        ['Open Claude', 'The button opens claude.ai/new in this glasses browser. If it does not open, add that address directly as a web app in Meta AI.'],
-        ['Sign in to your account', 'Claude emails you a verification code (PIN). Enter it once; the browser remembers the session.'],
+        ['Open Claude', 'The button opens claude.ai in this glasses browser with your email prefilled. If it does not open, add claude.ai/login?email=YOUR_EMAIL directly as a web app in Meta AI.'],
+        ['Sign in to your account', 'Claude emails you a verification code. On the code screen press “Enter verification code”; write the code with Neural Band handwriting or dictate it.'],
         ['Switch to voice mode', 'Tap the sound wave icon at the bottom right of the chat box and talk. Claude answers out loud; you can interrupt it.'],
         ['Claude Code (optional)', 'For coding and tool work, the Claude Code button opens claude.ai/code; “Talk to Claude” in a session starts a live voice call.'],
         ['Add a picture', 'To show something, attach a photo from the + menu in the chat. Camera and microphone need v131+ software and verified Developer Mode.']
@@ -262,12 +312,20 @@
   var hashLang = (params.get('lang') || '').trim();
   var hashSession = (params.get('session') || '').trim();
   var hashUrl = (params.get('url') || '').trim();
+  var hashEmail = (params.get('email') || '').trim();
 
   function validHttps(value) {
     try { return new URL(value).protocol === 'https:'; } catch (e) { return false; }
   }
+  function validEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+  function loginUrlFor(addr) {
+    return 'https://claude.ai/login?email=' + encodeURIComponent(addr);
+  }
   if (hashUrl && !validHttps(hashUrl)) hashUrl = '';
   if (hashSession && !/^[A-Za-z0-9._-]+$/.test(hashSession)) hashSession = '';
+  if (hashEmail && !validEmail(hashEmail)) hashEmail = '';
 
   var stored = {};
   try {
@@ -279,19 +337,22 @@
       localStorage.setItem('gl.session', hashSession);
       localStorage.removeItem('gl.url');
     }
-    if (hashLang || hashUrl || hashSession) {
+    if (hashEmail) localStorage.setItem('gl.email', hashEmail);
+    if (hashLang || hashUrl || hashSession || hashEmail) {
       window.history.replaceState(null, '', location.pathname + location.search);
     }
     stored = {
       lang: localStorage.getItem('gl.lang'),
       session: localStorage.getItem('gl.session'),
-      url: localStorage.getItem('gl.url')
+      url: localStorage.getItem('gl.url'),
+      email: localStorage.getItem('gl.email')
     };
   } catch (e) { /* storage unavailable */ }
 
   var lang = (hashLang || stored.lang || 'tr-TR').trim();
   var session = hashSession || (!hashUrl ? stored.session : '') || '';
   var customUrl = hashUrl || (!hashSession ? stored.url : '') || '';
+  var email = hashEmail || (stored.email && validEmail(stored.email) ? stored.email.trim() : '');
   var t = TEXT[lang.slice(0, 2).toLowerCase() === 'en' ? 'en' : 'tr'];
 
   // Primary button: normal Claude (voice mode lives in the chat box).
@@ -314,6 +375,16 @@
   var helpBtn = document.getElementById('helpBtn');
   var helpSheet = document.getElementById('help');
   var helpSteps = document.getElementById('helpSteps');
+  var emailBtn = document.getElementById('emailBtn');
+  var keyboard = document.getElementById('keyboard');
+  var kbValue = document.getElementById('kbValue');
+  var kbHint = document.getElementById('kbHint');
+  var kbGrid = document.getElementById('kbGrid');
+  var kbTitle = document.getElementById('kbTitle');
+  var kbCancel = document.getElementById('kbCancel');
+  var kbBack = document.getElementById('kbBack');
+  var kbClear = document.getElementById('kbClear');
+  var kbContinue = document.getElementById('kbContinue');
   var helpBack = document.getElementById('helpBack');
   var helpTitle = document.getElementById('helpTitle');
   var helpNote = document.getElementById('helpNote');
@@ -324,14 +395,16 @@
   var sessionInfo = document.getElementById('sessionInfo');
 
   var helpOpen = false;
+  var keyboardOpen = false;
   var launchingOpen = false;
   var launchingUrl = '';
+  var kbText = '';
 
   // ---- Apply text ---------------------------------------------------------
 
   document.documentElement.lang = lang.slice(0, 2);
   openBtn.textContent = t.open;
-  openBtn.href = 'https://claude.ai/new';
+  openBtn.href = email ? loginUrlFor(email) : 'https://claude.ai/new';
   codeBtn.textContent = sessionLabel ? t.codeSession : t.code;
   codeBtn.href = codeUrl;
   helpBtn.textContent = t.help;
@@ -344,6 +417,13 @@
   helpTitle.textContent = t.helpTitle;
   helpBack.textContent = t.back;
   forgetBtn.textContent = t.forget;
+  emailBtn.textContent = t.emailBtn;
+  kbTitle.textContent = t.kbTitle;
+  kbCancel.textContent = t.back;
+  kbBack.textContent = t.kbBack;
+  kbClear.textContent = t.kbClear;
+  kbContinue.textContent = t.kbContinue;
+  kbValue.placeholder = t.kbPlaceholder;
   helpNote.textContent = t.note + ' ' + t.hint;
 
   if (sessionLabel) {
@@ -376,10 +456,32 @@
   // Make every interactive element focusable by D-pad, but only inside the
   // topmost layer (launching overlay / help sheet / main screen).
   function focusables() {
-    var root = launchingOpen ? launching : helpOpen ? helpSheet : appEl;
-    return Array.prototype.filter.call(root.querySelectorAll('.btn'), function (el) {
+    var root = launchingOpen ? launching : keyboardOpen ? keyboard : helpOpen ? helpSheet : appEl;
+    return Array.prototype.filter.call(root.querySelectorAll('.btn, .kb-value'), function (el) {
       return !el.hidden && !el.disabled && el.offsetParent !== null;
     });
+  }
+
+  function moveFocusSpatial(key) {
+    var items = focusables();
+    var active = document.activeElement;
+    if (items.indexOf(active) === -1) { if (items.length) items[0].focus(); return; }
+    var r = active.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === active) return;
+      var b = el.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - cx, dy = (b.top + b.height / 2) - cy;
+      var primary, secondary;
+      if (key === 'ArrowRight') { if (dx <= 4) return; primary = dx; secondary = Math.abs(dy); }
+      else if (key === 'ArrowLeft') { if (dx >= -4) return; primary = -dx; secondary = Math.abs(dy); }
+      else if (key === 'ArrowDown') { if (dy <= 4) return; primary = dy; secondary = Math.abs(dx); }
+      else { if (dy >= -4) return; primary = -dy; secondary = Math.abs(dx); }
+      var score = primary + secondary * 3;
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) best.focus();
   }
 
   function moveFocus(step) {
@@ -408,9 +510,20 @@
     openBtn.focus();
   }
 
+  function launchTo(url) {
+    launchingUrl = url;
+    launchingOpen = true;
+    launching.classList.remove('hidden');
+    retryLaunch.focus();
+    window.location.href = url;
+  }
+
   // Normal link navigation does the work. The overlay only gives feedback and a
   // retry path in case the host browser blocks or stalls the cross-origin jump.
-  openBtn.addEventListener('click', function () { showLaunching(openBtn.href); });
+  openBtn.addEventListener('click', function (e) {
+    if (!email) { e.preventDefault(); openKeyboard(); return; }
+    showLaunching(openBtn.href);
+  });
   codeBtn.addEventListener('click', function () { showLaunching(codeBtn.href); });
   retryLaunch.addEventListener('click', function () {
     if (launchingUrl) window.location.href = launchingUrl;
@@ -434,6 +547,84 @@
 
   helpBtn.addEventListener('click', openHelp);
   helpBack.addEventListener('click', closeHelp);
+  emailBtn.addEventListener('click', function () {
+    helpOpen = false;
+    helpSheet.classList.add('hidden');
+    openKeyboard();
+  });
+
+  // ---- Email keyboard -----------------------------------------------------
+
+  function renderKb() {
+    if (kbValue.value !== kbText) kbValue.value = kbText;
+  }
+
+  // The field is a normal HTML text input: on the glasses, selecting it opens
+  // the system composer (Neural Writing / handwriting, dictation, keyboard).
+  kbValue.addEventListener('input', function () {
+    kbText = kbValue.value;
+    kbHint.textContent = t.kbHint;
+  });
+  kbValue.addEventListener('change', function () {
+    kbText = kbValue.value;
+    renderKb();
+  });
+
+  function appendKb(ch) {
+    if (kbText.length >= 64) return;
+    kbText += ch;
+    kbHint.textContent = t.kbHint;
+    renderKb();
+  }
+
+  function backspaceKb() {
+    kbText = kbText.slice(0, -1);
+    renderKb();
+  }
+
+  function openKeyboard() {
+    keyboardOpen = true;
+    kbText = email || '';
+    kbHint.textContent = t.kbHint;
+    renderKb();
+    keyboard.classList.remove('hidden');
+    if (kbText) kbContinue.focus();
+    else { var first = kbGrid.querySelector('.btn'); if (first) first.focus(); }
+  }
+
+  function closeKeyboard() {
+    keyboardOpen = false;
+    keyboard.classList.add('hidden');
+    openBtn.focus();
+  }
+
+  ['abcdefghij', 'klmnopqrst', 'uvwxyz@._-', '1234567890'].forEach(function (row) {
+    for (var i = 0; i < row.length; i++) {
+      (function (ch) {
+        var key = document.createElement('button');
+        key.type = 'button';
+        key.className = 'btn kb-key';
+        key.textContent = ch;
+        key.addEventListener('click', function () { appendKb(ch); });
+        kbGrid.appendChild(key);
+      })(row.charAt(i));
+    }
+  });
+
+  kbCancel.addEventListener('click', closeKeyboard);
+  kbBack.addEventListener('click', backspaceKb);
+  kbClear.addEventListener('click', function () { kbText = ''; kbHint.textContent = t.kbHint; renderKb(); });
+  kbContinue.addEventListener('click', function () {
+    kbText = kbValue.value;
+    var value = kbText.trim();
+    if (!validEmail(value)) { kbHint.textContent = t.kbInvalid; return; }
+    email = value;
+    try { localStorage.setItem('gl.email', email); } catch (e) { /* ignore */ }
+    keyboardOpen = false;
+    keyboard.classList.add('hidden');
+    openBtn.href = loginUrlFor(email);
+    launchTo(openBtn.href);
+  });
 
   forgetBtn.addEventListener('click', function () {
     try {
@@ -451,6 +642,15 @@
       if (e.key === 'Escape') { cancelLaunching(); e.preventDefault(); return; }
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { moveFocus(1); e.preventDefault(); return; }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { moveFocus(-1); e.preventDefault(); return; }
+      return;
+    }
+    if (keyboardOpen) {
+      if (e.key === 'Escape') { closeKeyboard(); e.preventDefault(); return; }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        moveFocusSpatial(e.key); e.preventDefault(); return;
+      }
+      if (e.key === 'Backspace') { backspaceKb(); e.preventDefault(); return; }
+      if (e.key.length === 1 && /^[a-zA-Z0-9@._-]$/.test(e.key)) { appendKb(e.key.toLowerCase()); e.preventDefault(); return; }
       return;
     }
     if (helpOpen) {
