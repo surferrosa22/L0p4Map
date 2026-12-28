@@ -1,36 +1,37 @@
 # Glasses Chat
 
-Meta Ray-Ban Display gözlüklerinden Claude Code'un canlı sesli konuşmasını başlatmak için bir web başlatıcı
+Meta Ray-Ban Display gözlüklerinden Claude ile canlı sesli konuşmayı başlatmak için bir web başlatıcı
 ve gözlüğe doğrudan bağlanan bir iPhone uygulaması.
 
 | | Web başlatıcı (`web/`) | iPhone uygulaması (`GlassesChat/`) |
 | --- | --- | --- |
-| Nerede çalışır | Gözlüğün tarayıcısında başlar, `claude.ai/code` adresini açar | Telefonda, gözlüğe bağlanır |
+| Nerede çalışır | Gözlüğün tarayıcısında başlar, `claude.ai` adresini açar | Telefonda, gözlüğe bağlanır |
 | Mac ve Xcode | Gerekmez | Gerekir |
-| Kimlik | Claude hesabınız (Claude Code'un kendi sesli araması) | Anthropic API anahtarı |
+| Kimlik | Claude hesabınız | Anthropic API anahtarı |
 | Durum | Tarayıcıda 600×600 denendi, gözlükte denenmedi | Derlenmedi, gözlükte denenmedi |
 
 ## Web başlatıcı
 
-Tek dosyadır (`web/index.html`), derleme adımı yoktur; hiçbir API anahtarı istemez.
-Gözlükten Claude Code'a girmenin en kısa yolu budur.
+Tek dosyadır (`web/index.html`), derleme adımı yoktur; hiçbir API anahtarı istemez. İki düğme vardır:
 
-- **Claude Code'u Aç:** `https://claude.ai/code` adresini gözlüğün tarayıcısında açar.
-  İlk seferde Claude hesabınızla (Pro, Max, Ultra veya Team) giriş yapın; oturum tarayıcıda kalır.
-- **Canlı sesli konuşma:** Claude Code bir oturum açtığınızda **Talk to Claude** (beş dikey çizgi)
-  düğmesine basın. Claude sesli yanıtlar, siz de sözünü kesip konuşabilirsiniz; **End call** bitirir.
-  Sesli arama beta aşamasındadır ve Pro, Max, Ultra, Team planlarında açıktır.
-- **Görüntü:** Sesli arama ses içindir. Bir şey göstermek istediğinizde oturumdaki **+** menüsünden
-  fotoğraf ekleyin. Gözlük kamerası ve mikrofonu için v131+ yazılım ve Doğrulanmış Geliştirici Modu
-  gerekir.
+- **Claude'u Aç:** `https://claude.ai/new` adresini gözlüğün tarayıcısında açar. Karşınızda normal
+  Claude sohbeti olur. **Sohbet kutusunun sağ altındaki ses dalgası simgesi** canlı sesli modu
+  başlatır: konuşursunuz, Claude sesli yanıtlar, sözünü kesebilirsiniz. Sesli mod tüm planlarda vardır.
+- **Claude Code:** `https://claude.ai/code` adresini açar. Kodlama ve araç işleri için Claude Code
+  oturumlarıdır; bir oturumdaki **Talk to Claude** (beş dikey çizgi) canlı sesli aramayı başlatır,
+  **End call** bitirir. Bu arama beta aşamasındadır (Pro, Max, Ultra, Team).
+- **Giriş / PIN:** İlk seferde Claude hesabınızla giriş yapmanız gerekir. Claude e-postanıza bir
+  doğrulama kodu (PIN) yollar; kodu bir kez girince oturum gözlüğün tarayıcısında kalır.
+- **Görüntü:** Bir şey göstermek için sohbetteki **+** menüsünden fotoğraf ekleyin. Gözlük kamerası
+  ve mikrofonu için v131+ yazılım ve Doğrulanmış Geliştirici Modu gerekir.
 - **Nasıl?:** uygulamanın içindeki kısa kullanım adımlarını gösterir.
-- **Belirli bir oturuma doğrudan açmak:** Meta AI uygulamasına eklediğiniz adresin sonuna
+- **Belirli bir Claude Code oturumuna doğrudan açmak:** Meta AI uygulamasına eklediğiniz adresin sonuna
   `#session=OTURUM_KİMLİĞİ` ekleyin (oturum kimliği `claude.ai/code/` sonrasındaki parçadır).
   Tam bağlantı için `#url=https://claude.ai/code/...` da kullanılabilir. Bağlantı gözlüğün
   tarayıcı deposunda saklanır; *Nasıl?* ekranındaki **Kayıtlı oturumu unut** düğmesi temizler.
 - **İngilizce arayüz:** adresin sonuna `&lang=en-US` ekleyin.
 
-Mac'te bir klasörü uzaktan yönetilebilir bir oturuma açmak için:
+Mac'te bir klasörü uzaktan yönetilebilir bir Claude Code oturumuna açmak için:
 
 ```bash
 cd ~/projeniz
@@ -48,12 +49,12 @@ ya da doğrudan `claude.ai/code` üzerinden oturum listesinden seçebilirsiniz.
    `https://<kullanıcı>.github.io/L0p4Map/GlassesChat/web/`
 2. Telefonda Meta AI uygulamasında gözlük için Geliştirici Modu'nu açın.
 3. Meta AI'de *Devices > Display Glasses settings > App connections > Web apps > Add a web app*
-   yolunu izleyin ve yayın adresini girin. Belirli bir oturuma doğrudan açmak isterseniz sonuna
-   `#session=OTURUM_KİMLİĞİ` ekleyin.
+   yolunu izleyin ve yayın adresini girin. Belirli bir Claude Code oturumuna doğrudan açmak
+   isterseniz sonuna `#session=OTURUM_KİMLİĞİ` ekleyin.
 
 Bilgisayarda denemek için dosyayı tarayıcıda açın; ok tuşları gözlükteki yön hareketlerinin,
-Enter ise seçmenin yerini tutar. Başlatıcı gözlükte açıldıktan sonra `claude.ai/code` sekmesi
-gözlüğün tarayıcısına geçer; geri dönmek için tarayıcının Geri hareketini kullanın.
+Enter ise seçmenin yerini tutar. Başlatıcı gözlükte açıldıktan sonra Claude sekmesi gözlüğün
+tarayıcısına geçer; geri dönmek için tarayıcının Geri hareketini kullanın.
 
 ## iPhone uygulaması
 

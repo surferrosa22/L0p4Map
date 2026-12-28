@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=600, height=600, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="description" content="Meta Ray-Ban Display gözlüklerinde Claude Code'un canlı sesli konuşmasını açan başlatıcı.">
+<meta name="description" content="Meta Ray-Ban Display gözlüklerinde Claude ile canlı sesli konuşmayı açan başlatıcı.">
 <meta name="mrbd-web-app-capable" content="yes">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
@@ -156,28 +156,28 @@
 <div class="app" id="app">
   <header class="top">
     <div class="brand"><span class="spark" aria-hidden="true">&#10022;</span><span>Claude Live</span></div>
-    <div class="pill" id="modePill">claude.ai/code</div>
+    <div class="pill" id="modePill">claude.ai</div>
   </header>
 
   <main class="hero" id="hero">
     <div class="orb" aria-hidden="true"><span class="orb-glyph">&#10022;</span></div>
-    <h1>Claude Code</h1>
+    <h1>Claude</h1>
     <p class="sub" id="subtitle">Canlı sesli konuşma &middot; Hesabınla</p>
     <p class="session" id="sessionInfo" hidden></p>
-    <a id="openBtn" class="btn primary" href="https://claude.ai/code" target="_top">Claude Code'u Aç</a>
+    <a id="openBtn" class="btn primary" href="https://claude.ai/new" target="_top">Claude'u Aç</a>
     <div class="secondary">
+      <a id="codeBtn" class="btn" href="https://claude.ai/code" target="_top">Claude Code</a>
       <button id="helpBtn" class="btn" type="button">Nasıl?</button>
-      <a id="allBtn" class="btn" href="https://claude.ai/code" target="_top">Oturumlar</a>
     </div>
   </main>
 
-  <footer class="foot" id="footNote">Ses: Claude Code i&ccedil;inde &ldquo;Talk to Claude&rdquo; &middot; G&ouml;r&uuml;nt&uuml;: ekleme (+) men&uuml;s&uuml;</footer>
+  <footer class="foot" id="footNote">Ses: Claude'da sa&#287; alttaki ses dalgas&#305; &middot; Claude Code'da &ldquo;Talk to Claude&rdquo;</footer>
 </div>
 
 <div id="launching" class="overlay hidden" role="status" aria-live="polite">
   <div class="launch-ring" aria-hidden="true"></div>
-  <p class="overlay-title" id="launchTitle">Claude Code açılıyor&hellip;</p>
-  <p class="overlay-sub" id="launchSub">claude.ai/code &middot; g&ouml;zl&uuml;k taray&#305;c&#305;s&#305;nda</p>
+  <p class="overlay-title" id="launchTitle">Claude açılıyor&hellip;</p>
+  <p class="overlay-sub" id="launchSub">claude.ai &middot; g&ouml;zl&uuml;k taray&#305;c&#305;s&#305;nda</p>
   <button id="cancelLaunch" class="btn small" type="button">Vazge&ccedil;</button>
 </div>
 
@@ -202,53 +202,53 @@
   var TEXT = {
     tr: {
       subtitle: 'Canlı sesli konuşma · Hesabınla',
-      open: "Claude Code'u Aç",
-      openSession: 'Oturumu Aç',
-      sessions: 'Oturumlar',
+      open: "Claude'u Aç",
+      code: 'Claude Code',
+      codeSession: 'Oturumu Aç',
       help: 'Nasıl?',
-      foot: "Ses: Claude Code içinde “Talk to Claude” · Görüntü: ekleme (+) menüsü",
+      foot: "Ses: Claude'da sağ alttaki ses dalgası · Claude Code'da “Talk to Claude”",
       sessionPrefix: 'Oturum: ',
       linkPrefix: 'Bağlantı: ',
-      launching: 'Claude Code açılıyor…',
-      launchingSub: 'claude.ai/code · gözlük tarayıcısında',
+      launching: 'Claude açılıyor…',
+      launchingSub: 'claude.ai · gözlük tarayıcısında',
       cancel: 'Vazgeç',
       helpTitle: 'Nasıl kullanılır?',
       back: 'Geri',
       forget: 'Kayıtlı oturumu unut',
       steps: [
-        ["Claude Code'u aç", "Düğme claude.ai/code adresini bu gözlüğün tarayıcısında açar."],
-        ['Hesabınla giriş yap', 'Pro, Max, Ultra veya Team planındaki Claude hesabınla gir. Oturum tarayıcıda saklanır.'],
-        ['Bir oturum seç', "Bulut oturumu aç ya da Mac'te “claude remote-control” çalıştırıp o oturuma gir."],
-        ['Sesli aramayı başlat', '“Talk to Claude” (beş dikey çizgi) düğmesine bas ve konuş. Claude sesli yanıtlar; “End call” bitirir.'],
-        ['Görüntü ekle', 'Bir şey göstermek için oturumdaki + menüsünden fotoğraf ekle. Kamera ve mikrofon için v131+ yazılım ve Doğrulanmış Geliştirici Modu gerekir.']
+        ["Claude'u aç", "Düğme claude.ai/new adresini bu gözlüğün tarayıcısında açar."],
+        ['Hesabınla giriş yap', 'Claude e-postana bir doğrulama kodu (PIN) yollar. Kodu bir kez gir; oturum tarayıcıda saklanır.'],
+        ['Sesli moda geç', "Sohbet kutusunun sağ altındaki ses dalgası simgesine bas ve konuş. Claude sesli yanıtlar; sözünü kesebilirsin."],
+        ['Claude Code (isteğe bağlı)', "Kodlama ve araç işleri için Claude Code düğmesi claude.ai/code'u açar; oturumda “Talk to Claude” canlı sesli aramayı başlatır."],
+        ['Görüntü ekle', 'Bir şey göstermek için sohbetteki + menüsünden fotoğraf ekle. Kamera ve mikrofon için v131+ yazılım ve Doğrulanmış Geliştirici Modu gerekir.']
       ],
-      note: "Sesli arama beta; Pro, Max, Ultra ve Team planlarında. Bu sayfa hesabını görmez; yalnızca claude.ai/code'u açar.",
-      hint: 'Belirli bir oturuma doğrudan açmak için adrese #session=OTURUM_KİMLİĞİ ekleyin.'
+      note: "Sesli mod tüm planlarda var. Bu sayfa hesabını görmez; yalnızca claude.ai adresini açar.",
+      hint: 'Claude Code oturumuna doğrudan gitmek için adrese #session=OTURUM_KİMLİĞİ ekleyin.'
     },
     en: {
       subtitle: 'Live voice conversation · With your account',
-      open: 'Open Claude Code',
-      openSession: 'Open Session',
-      sessions: 'Sessions',
+      open: 'Open Claude',
+      code: 'Claude Code',
+      codeSession: 'Open Session',
       help: 'How?',
-      foot: 'Voice: “Talk to Claude” inside Claude Code · Vision: the + menu',
+      foot: 'Voice: the sound wave at the bottom right in Claude · “Talk to Claude” in Claude Code',
       sessionPrefix: 'Session: ',
       linkPrefix: 'Link: ',
-      launching: 'Opening Claude Code…',
-      launchingSub: 'claude.ai/code · in the glasses browser',
+      launching: 'Opening Claude…',
+      launchingSub: 'claude.ai · in the glasses browser',
       cancel: 'Cancel',
       helpTitle: 'How to use',
       back: 'Back',
       forget: 'Forget saved session',
       steps: [
-        ['Open Claude Code', 'The button opens claude.ai/code in this glasses browser.'],
-        ['Sign in to your account', 'Use your Pro, Max, Ultra or Team Claude account. The session is kept in the browser.'],
-        ['Pick a session', 'Start a cloud session, or run “claude remote-control” on your Mac and open that session.'],
-        ['Start the voice call', 'Tap “Talk to Claude” (five vertical bars) and speak. Claude answers out loud; “End call” hangs up.'],
-        ['Add a picture', 'To show something, attach a photo from the + menu in the session. Camera and microphone need v131+ software and verified Developer Mode.']
+        ['Open Claude', 'The button opens claude.ai/new in this glasses browser.'],
+        ['Sign in to your account', 'Claude emails you a verification code (PIN). Enter it once; the browser remembers the session.'],
+        ['Switch to voice mode', 'Tap the sound wave icon at the bottom right of the chat box and talk. Claude answers out loud; you can interrupt it.'],
+        ['Claude Code (optional)', 'For coding and tool work, the Claude Code button opens claude.ai/code; “Talk to Claude” in a session starts a live voice call.'],
+        ['Add a picture', 'To show something, attach a photo from the + menu in the chat. Camera and microphone need v131+ software and verified Developer Mode.']
       ],
-      note: 'Voice calls are in beta on Pro, Max, Ultra and Team plans. This page never sees your account; it only opens claude.ai/code.',
-      hint: 'To open a specific session directly, add #session=SESSION_ID to the address.'
+      note: 'Voice mode is available on every plan. This page never sees your account; it only opens claude.ai.',
+      hint: 'To open a Claude Code session directly, add #session=SESSION_ID to the address.'
     }
   };
 
@@ -288,13 +288,15 @@
   var customUrl = hashUrl || (!hashSession ? stored.url : '') || '';
   var t = TEXT[lang.slice(0, 2).toLowerCase() === 'en' ? 'en' : 'tr'];
 
-  var targetUrl = CODE_BASE;
+  // Primary button: normal Claude (voice mode lives in the chat box).
+  // Secondary button: Claude Code, or a specific Claude Code session when one is configured.
+  var codeUrl = CODE_BASE;
   var sessionLabel = '';
   if (customUrl && validHttps(customUrl)) {
-    targetUrl = customUrl;
+    codeUrl = customUrl;
     sessionLabel = t.linkPrefix + customUrl.replace(/^https:\/\//, '');
   } else if (session) {
-    targetUrl = CODE_BASE + '/' + encodeURIComponent(session);
+    codeUrl = CODE_BASE + '/' + encodeURIComponent(session);
     sessionLabel = t.sessionPrefix + session;
   }
 
@@ -302,7 +304,7 @@
 
   var appEl = document.getElementById('app');
   var openBtn = document.getElementById('openBtn');
-  var allBtn = document.getElementById('allBtn');
+  var codeBtn = document.getElementById('codeBtn');
   var helpBtn = document.getElementById('helpBtn');
   var helpSheet = document.getElementById('help');
   var helpSteps = document.getElementById('helpSteps');
@@ -320,10 +322,10 @@
   // ---- Apply text ---------------------------------------------------------
 
   document.documentElement.lang = lang.slice(0, 2);
-  openBtn.textContent = sessionLabel ? t.openSession : t.open;
-  openBtn.href = targetUrl;
-  allBtn.textContent = t.sessions;
-  allBtn.href = CODE_BASE;
+  openBtn.textContent = t.open;
+  openBtn.href = 'https://claude.ai/new';
+  codeBtn.textContent = sessionLabel ? t.codeSession : t.code;
+  codeBtn.href = codeUrl;
   helpBtn.textContent = t.help;
   document.getElementById('subtitle').textContent = t.subtitle;
   document.getElementById('footNote').textContent = t.foot;
@@ -337,7 +339,7 @@
 
   if (sessionLabel) {
     sessionInfo.textContent = sessionLabel;
-    sessionInfo.title = targetUrl;
+    sessionInfo.title = codeUrl;
     sessionInfo.hidden = false;
     forgetBtn.classList.remove('hidden');
   }
@@ -397,7 +399,7 @@
   }
 
   openBtn.addEventListener('click', function () { showLaunching(); });
-  allBtn.addEventListener('click', function () { showLaunching(); });
+  codeBtn.addEventListener('click', function () { showLaunching(); });
   cancelLaunch.addEventListener('click', cancelLaunching);
 
   // ---- Help sheet ---------------------------------------------------------
